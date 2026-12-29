@@ -83,7 +83,8 @@ class mOSPCMain ( wx.Frame ):
         self.m_pivotGrid.SetColLabelAlignment( wx.ALIGN_CENTER, wx.ALIGN_CENTER )
 
         # Rows
-        self.m_pivotGrid.EnableDragRowSize( False )
+        self.m_pivotGrid.EnableDragRowSize( True )
+        self.m_pivotGrid.SetRowLabelSize( 230 )
         self.m_pivotGrid.SetRowLabelAlignment( wx.ALIGN_LEFT, wx.ALIGN_CENTER )
 
         # Label Appearance

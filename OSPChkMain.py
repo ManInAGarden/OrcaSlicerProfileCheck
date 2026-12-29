@@ -228,7 +228,7 @@ class OSPCMain(gg.mOSPCMain):
                 rowname = child.name
                 value = child.value
 
-                grid.SetValue(rowname, colname, value)
+                grid.SetValueByNames(rowname, colname, value)
         else:
             for child in parent.children:
                 self._set_values(grid, child)

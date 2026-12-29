@@ -646,7 +646,7 @@
                       <property name="drag_col_move">0</property>
                       <property name="drag_col_size">1</property>
                       <property name="drag_grid_size">1</property>
-                      <property name="drag_row_size">0</property>
+                      <property name="drag_row_size">1</property>
                       <property name="editing">0</property>
                       <property name="enabled">1</property>
                       <property name="fg"></property>
@@ -678,7 +678,7 @@
                       <property name="pos"></property>
                       <property name="resize">Resizable</property>
                       <property name="row_label_horiz_alignment">wxALIGN_LEFT</property>
-                      <property name="row_label_size"></property>
+                      <property name="row_label_size">230</property>
                       <property name="row_label_values"></property>
                       <property name="row_label_vert_alignment">wxALIGN_CENTER</property>
                       <property name="row_sizes"></property>
