@@ -68,6 +68,33 @@ class mOSPCMain ( wx.Frame ):
         self.m_button1 = wx.Button( self.m_pivotViewNBP, wx.ID_ANY, _(u"Refresh"), wx.DefaultPosition, wx.DefaultSize, 0 )
         gbSizer4.Add( self.m_button1, wx.GBPosition( 0, 0 ), wx.GBSpan( 1, 1 ), wx.ALL, 5 )
 
+        self.m_staticText3 = wx.StaticText( self.m_pivotViewNBP, wx.ID_ANY, _(u"Maschine:"), wx.DefaultPosition, wx.DefaultSize, 0 )
+        self.m_staticText3.Wrap( -1 )
+
+        gbSizer4.Add( self.m_staticText3, wx.GBPosition( 0, 1 ), wx.GBSpan( 1, 1 ), wx.ALIGN_CENTER_VERTICAL|wx.ALIGN_RIGHT|wx.ALL, 5 )
+
+        m_machineCBChoices = []
+        self.m_machineCB = wx.ComboBox( self.m_pivotViewNBP, wx.ID_ANY, _(u"Combo!"), wx.DefaultPosition, wx.DefaultSize, m_machineCBChoices, 0 )
+        gbSizer4.Add( self.m_machineCB, wx.GBPosition( 0, 2 ), wx.GBSpan( 1, 1 ), wx.ALL|wx.EXPAND, 5 )
+
+        self.m_staticText4 = wx.StaticText( self.m_pivotViewNBP, wx.ID_ANY, _(u"Prozess:"), wx.DefaultPosition, wx.DefaultSize, 0 )
+        self.m_staticText4.Wrap( -1 )
+
+        gbSizer4.Add( self.m_staticText4, wx.GBPosition( 0, 3 ), wx.GBSpan( 1, 1 ), wx.ALIGN_CENTER_VERTICAL|wx.ALIGN_RIGHT|wx.ALL, 5 )
+
+        m_processCBChoices = []
+        self.m_processCB = wx.ComboBox( self.m_pivotViewNBP, wx.ID_ANY, _(u"Combo!"), wx.DefaultPosition, wx.DefaultSize, m_processCBChoices, 0 )
+        gbSizer4.Add( self.m_processCB, wx.GBPosition( 0, 4 ), wx.GBSpan( 1, 1 ), wx.ALL|wx.EXPAND, 5 )
+
+        self.m_staticText5 = wx.StaticText( self.m_pivotViewNBP, wx.ID_ANY, _(u"Filament:"), wx.DefaultPosition, wx.DefaultSize, 0 )
+        self.m_staticText5.Wrap( -1 )
+
+        gbSizer4.Add( self.m_staticText5, wx.GBPosition( 0, 5 ), wx.GBSpan( 1, 1 ), wx.ALIGN_CENTER_VERTICAL|wx.ALIGN_RIGHT|wx.ALL, 5 )
+
+        m_filamentCBChoices = []
+        self.m_filamentCB = wx.ComboBox( self.m_pivotViewNBP, wx.ID_ANY, _(u"Combo!"), wx.DefaultPosition, wx.DefaultSize, m_filamentCBChoices, 0 )
+        gbSizer4.Add( self.m_filamentCB, wx.GBPosition( 0, 6 ), wx.GBSpan( 1, 1 ), wx.ALL|wx.EXPAND, 5 )
+
         self.m_pivotGrid = wx.grid.Grid( self.m_pivotViewNBP, wx.ID_ANY, wx.DefaultPosition, wx.DefaultSize, 0 )
 
         # Grid
@@ -91,10 +118,12 @@ class mOSPCMain ( wx.Frame ):
 
         # Cell Defaults
         self.m_pivotGrid.SetDefaultCellAlignment( wx.ALIGN_LEFT, wx.ALIGN_TOP )
-        gbSizer4.Add( self.m_pivotGrid, wx.GBPosition( 1, 0 ), wx.GBSpan( 1, 1 ), wx.ALL|wx.EXPAND, 5 )
+        gbSizer4.Add( self.m_pivotGrid, wx.GBPosition( 1, 0 ), wx.GBSpan( 1, 7 ), wx.ALL|wx.EXPAND, 5 )
 
 
-        gbSizer4.AddGrowableCol( 0 )
+        gbSizer4.AddGrowableCol( 2 )
+        gbSizer4.AddGrowableCol( 4 )
+        gbSizer4.AddGrowableCol( 6 )
         gbSizer4.AddGrowableRow( 1 )
 
         self.m_pivotViewNBP.SetSizer( gbSizer4 )

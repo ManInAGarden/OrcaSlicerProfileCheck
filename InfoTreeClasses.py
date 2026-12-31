@@ -1,6 +1,14 @@
 
 import os
 import json
+from enum import Enum
+
+class GroupTypeEnum(Enum):
+    UNKNOWN = 0
+    MACHINE=1
+    PROCESS = 2
+    FILAMENT= 3
+
 
 class InfoTreeNode:
 
@@ -28,7 +36,7 @@ class InfoTreeNode:
 
 class InfoTreeDirNode(InfoTreeNode):
     @property
-    def file_path(self):
+    def filepath(self):
         return self._filepath
 
     @property
@@ -39,13 +47,27 @@ class InfoTreeDirNode(InfoTreeNode):
             fp = self._filepath
         (beg, rest) = os.path.split(fp)
         return rest
+
+    @property
+    def group_type(self):
+        return self._grouptype
+
+    @property
+    def group_type(self):
+        return self._group_type
     
-    def __init__(self, parent, filepath : str):
+    def __init__(self, parent, filepath : str, grouptype : GroupTypeEnum = GroupTypeEnum.UNKNOWN):
         super().__init__(parent)
 
         self._filepath = filepath.replace("/", os.path.sep)
         if not self._filepath.endswith(os.path.sep):
             self._filepath = self._filepath + os.path.sep
+
+        my_group_type = self._derive_grp_name(self._filepath)
+        if my_group_type is GroupTypeEnum.UNKNOWN:
+            self._group_type = grouptype
+        else:
+            self._group_type = my_group_type
 
         files = os.listdir(self._filepath)
     
@@ -53,11 +75,28 @@ class InfoTreeDirNode(InfoTreeNode):
             currf = self._filepath + file
 
             if os.path.isdir(currf):
-                node = InfoTreeDirNode(self, currf)
+                node = InfoTreeDirNode(self, currf, self._group_type)
             else:
-                node = InfoTreeFileNode(self, currf)
+                node = InfoTreeFileNode(self, currf, self._group_type)
 
             self._children.append(node)
+
+    def _derive_grp_name(self, path):
+        if path.endswith(os.path.sep):
+            p = path[0:-1]
+        else:
+            p = path
+        parts = p.split(os.path.sep)
+        lastpart =  parts[-1]
+        if lastpart == "filament":
+            return GroupTypeEnum.FILAMENT
+        elif lastpart == "machine":
+            return GroupTypeEnum.MACHINE
+        elif lastpart == "process":
+            return GroupTypeEnum.PROCESS
+        else:
+            return GroupTypeEnum.UNKNOWN
+        
 
 
 
@@ -75,11 +114,30 @@ class InfoTreeFileNode(InfoTreeNode):
         else:
             return "File '{}' has json decode error".format(fname)
 
+    @property
+    def group_type(self):
+        return self._group_type
+
+    @property
+    def inherits(self):
+        return self._inherits
+
+    @property
+    def name(self):
+        return self._name
+
+    @property
+    def dispname(self):
+        parts = self._filepath.split(os.path.sep)
+        return parts[-1]
     
-    def __init__(self, parent, filepath: str):
+    def __init__(self, parent, filepath: str, grouptype : GroupTypeEnum = GroupTypeEnum.UNKNOWN):
         super().__init__(parent)
         self._haserror = False
         self._filepath = filepath
+        self._group_type = grouptype
+        self._name = ""
+        self._inherits = ""
 
         if self.filepath.endswith(".json"):
             try:
@@ -93,6 +151,14 @@ class InfoTreeFileNode(InfoTreeNode):
             except json.JSONDecodeError:
                 self._haserror = True
 
+        #collect important values from the file's content
+        for child in self._children:
+            if child.name == "inherits":
+                self._inherits = child.value
+            elif child.name == "name":
+                self._name = child.value
+
+
 class InfoTreeValueNode(InfoTreeNode):
     @property
     def name(self):
@@ -105,6 +171,11 @@ class InfoTreeValueNode(InfoTreeNode):
     @property
     def text(self):
         return "{}={}".format(self._name, self._value)
+
+    @property
+    def group_type(self):
+        return self._parent.group_type
+
 
     def __init__(self, parent, name : str, value):
         super().__init__(parent)

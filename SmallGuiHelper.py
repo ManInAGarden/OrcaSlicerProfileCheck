@@ -327,6 +327,9 @@ class GuiHelper:
             ctrl.InsertColumn(ct, heading=defin["title"], width=wi)
             ct += 1
 
+    @classmethod
+    def set_combo_choices(cls, ctrl : wx.ComboBox, choices : list):
+        ctrl.Set(choices)
 
     @classmethod
     def append_data_for_lstctrl(cls, ctrl : wx.ListCtrl, defins: list, item : any):

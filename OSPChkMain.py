@@ -197,15 +197,40 @@ class OSPCMain(gg.mOSPCMain):
         self.logger.debug("Refreshing the dash")
         self._systop = InfoTreeDirNode(None, self._orcasysprofiles)
         self._usertop = InfoTreeDirNode(None, self._orcauserprofiles)
+        self._machines = self._get_groupnames(self._systop, GroupTypeEnum.MACHINE)
+        self._machines = self._get_groupnames(self._usertop, GroupTypeEnum.MACHINE, self._machines)
+        self._processes = self._get_groupnames(self._systop, GroupTypeEnum.PROCESS, [])
+        self._processes = self._get_groupnames(self._usertop, GroupTypeEnum.PROCESS, self._processes)
+        self._filas = self._get_groupnames(self._systop, GroupTypeEnum.FILAMENT, [])
+        self._filas = self._get_groupnames(self._usertop, GroupTypeEnum.FILAMENT, self._filas)
+        GuiHelper.set_combo_choices(self.m_machineCB, self._machines)
+        GuiHelper.set_combo_choices(self.m_processCB, self._processes)
+        GuiHelper.set_combo_choices(self.m_filamentCB, self._filas)
         selp = self.m_mainNB.GetSelection()
         if selp == 0:
             self._show_orca_infos(self._systop, self.m_systemTreeCtrl)
             self._show_orca_infos(self._usertop, self.m_userTreeCtrl)
         elif selp == 1:
-            self._refresh_pivot(self._systop, self._usertop, self.m_pivotGrid)
-            
+            self._refresh_pivot(self._systop, self._usertop)
 
-    def _refresh_pivot(self, systop, usertop, ctrl):
+    def _get_groupnames(self, top : InfoTreeDirNode, grptype : GroupTypeEnum, sofar : list = []):
+        answ = sofar
+
+        t = type(top)
+        if t is InfoTreeValueNode:
+            return answ
+        
+        if top.group_type == grptype and t is InfoTreeFileNode:
+            if top.filepath.endswith(".json") and not top.filepath in answ:
+                answ.append(top.dispname)
+
+        for child in top._children:
+            answ = self._get_groupnames(child, grptype, answ)
+
+        return answ
+
+    def _refresh_pivot(self, systop, usertop):
+        currmach = GuiHelper.get_val(self.m_machineCB, self._machines)
         valnames = self._get_all_valnames(systop)
         valnames += self._get_all_valnames(usertop)
         srcnames = self._get_all_sourcenames(systop)
@@ -214,7 +239,7 @@ class OSPCMain(gg.mOSPCMain):
         self._grid = MyGridTable(valnames, srcnames)
 
         self._set_all_values(self._grid, systop)
-        #self._set_all_values(self._grid, usertop)
+        self._set_all_values(self._grid, usertop)
         self.m_pivotGrid.SetTable(self._grid)
 
     def _set_all_values(self, grid : MyGridTable, topnode : InfoTreeNode):
