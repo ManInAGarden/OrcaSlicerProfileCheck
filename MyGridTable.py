@@ -38,12 +38,14 @@ class MyGridTable(wx.grid.GridTableBase):
         try:
             col = self._collabels.index(colname)
         except:
-            raise Exception("Column name {} does not exist".format(colname))
+            #raise Exception("Column name {} does not exist".format(colname))
+            print("Column name {} does not exist".format(colname))
 
         try:
             row = self._rowlabels.index(rowname)
         except:
-            raise Exception("Row name {} does not exist".format(rowname))
+            #raise Exception("Row name {} does not exist".format(rowname))
+            print("Row name {} does not exist".format(rowname))
 
         self.SetValue(row, col, value)
         

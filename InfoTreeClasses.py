@@ -130,6 +130,23 @@ class InfoTreeFileNode(InfoTreeNode):
     def dispname(self):
         parts = self._filepath.split(os.path.sep)
         return parts[-1]
+
+    @property
+    def is_machine_def(self):
+        return self._ismachine
+
+    @property
+    def is_process_def(self):
+        return self._isprocess
+
+    @property
+    def is_fila_def(self):
+        return self._isfila
+
+    @property
+    def pure_filename(self):
+       return os.path.basename(self._filepath)
+
     
     def __init__(self, parent, filepath: str, grouptype : GroupTypeEnum = GroupTypeEnum.UNKNOWN):
         super().__init__(parent)
@@ -138,6 +155,9 @@ class InfoTreeFileNode(InfoTreeNode):
         self._group_type = grouptype
         self._name = ""
         self._inherits = ""
+        self._ismachine = os.path.sep + "machine" + os.path.sep in self._filepath
+        self._isprocess = os.path.sep + "process" + os.path.sep in self._filepath
+        self._isfila = os.path.sep + "filament" + os.path.sep in self._filepath
 
         if self.filepath.endswith(".json"):
             try:

@@ -329,7 +329,18 @@ class GuiHelper:
 
     @classmethod
     def set_combo_choices(cls, ctrl : wx.ComboBox, choices : list):
+        strchoices = []
+        for choice in choices:
+            strchoices.append(str(choice))
+
         ctrl.Set(choices)
+
+    @classmethod
+    def get_selected_fromcb(cls, ctrl : wx.ComboBox, choices : list):
+        sel = ctrl.GetSelection()
+        if sel is None: return None
+
+        return choices[sel]
 
     @classmethod
     def append_data_for_lstctrl(cls, ctrl : wx.ListCtrl, defins: list, item : any):

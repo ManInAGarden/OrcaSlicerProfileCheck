@@ -74,7 +74,7 @@ class mOSPCMain ( wx.Frame ):
         gbSizer4.Add( self.m_staticText3, wx.GBPosition( 0, 1 ), wx.GBSpan( 1, 1 ), wx.ALIGN_CENTER_VERTICAL|wx.ALIGN_RIGHT|wx.ALL, 5 )
 
         m_machineCBChoices = []
-        self.m_machineCB = wx.ComboBox( self.m_pivotViewNBP, wx.ID_ANY, _(u"Combo!"), wx.DefaultPosition, wx.DefaultSize, m_machineCBChoices, 0 )
+        self.m_machineCB = wx.ComboBox( self.m_pivotViewNBP, wx.ID_ANY, _(u"Combo!"), wx.DefaultPosition, wx.DefaultSize, m_machineCBChoices, wx.CB_READONLY )
         gbSizer4.Add( self.m_machineCB, wx.GBPosition( 0, 2 ), wx.GBSpan( 1, 1 ), wx.ALL|wx.EXPAND, 5 )
 
         self.m_staticText4 = wx.StaticText( self.m_pivotViewNBP, wx.ID_ANY, _(u"Prozess:"), wx.DefaultPosition, wx.DefaultSize, 0 )
@@ -83,7 +83,7 @@ class mOSPCMain ( wx.Frame ):
         gbSizer4.Add( self.m_staticText4, wx.GBPosition( 0, 3 ), wx.GBSpan( 1, 1 ), wx.ALIGN_CENTER_VERTICAL|wx.ALIGN_RIGHT|wx.ALL, 5 )
 
         m_processCBChoices = []
-        self.m_processCB = wx.ComboBox( self.m_pivotViewNBP, wx.ID_ANY, _(u"Combo!"), wx.DefaultPosition, wx.DefaultSize, m_processCBChoices, 0 )
+        self.m_processCB = wx.ComboBox( self.m_pivotViewNBP, wx.ID_ANY, _(u"Combo!"), wx.DefaultPosition, wx.DefaultSize, m_processCBChoices, wx.CB_READONLY )
         gbSizer4.Add( self.m_processCB, wx.GBPosition( 0, 4 ), wx.GBSpan( 1, 1 ), wx.ALL|wx.EXPAND, 5 )
 
         self.m_staticText5 = wx.StaticText( self.m_pivotViewNBP, wx.ID_ANY, _(u"Filament:"), wx.DefaultPosition, wx.DefaultSize, 0 )
@@ -92,7 +92,7 @@ class mOSPCMain ( wx.Frame ):
         gbSizer4.Add( self.m_staticText5, wx.GBPosition( 0, 5 ), wx.GBSpan( 1, 1 ), wx.ALIGN_CENTER_VERTICAL|wx.ALIGN_RIGHT|wx.ALL, 5 )
 
         m_filamentCBChoices = []
-        self.m_filamentCB = wx.ComboBox( self.m_pivotViewNBP, wx.ID_ANY, _(u"Combo!"), wx.DefaultPosition, wx.DefaultSize, m_filamentCBChoices, 0 )
+        self.m_filamentCB = wx.ComboBox( self.m_pivotViewNBP, wx.ID_ANY, _(u"Combo!"), wx.DefaultPosition, wx.DefaultSize, m_filamentCBChoices, wx.CB_READONLY )
         gbSizer4.Add( self.m_filamentCB, wx.GBPosition( 0, 6 ), wx.GBSpan( 1, 1 ), wx.ALL|wx.EXPAND, 5 )
 
         self.m_pivotGrid = wx.grid.Grid( self.m_pivotViewNBP, wx.ID_ANY, wx.DefaultPosition, wx.DefaultSize, 0 )
@@ -160,6 +160,9 @@ class mOSPCMain ( wx.Frame ):
 
         # Connect Events
         self.m_button1.Bind( wx.EVT_BUTTON, self.onRefreshClicked )
+        self.m_machineCB.Bind( wx.EVT_COMBOBOX, self.onMachineSelected )
+        self.m_processCB.Bind( wx.EVT_COMBOBOX, self.onProcessSelected )
+        self.m_filamentCB.Bind( wx.EVT_COMBOBOX, self.onFilamentSelected )
         self.Bind( wx.EVT_MENU, self.quit, id = self.m_exitMenuItem.GetId() )
 
     def __del__( self ):
@@ -168,6 +171,15 @@ class mOSPCMain ( wx.Frame ):
 
     # Virtual event handlers, override them in your derived class
     def onRefreshClicked( self, event ):
+        event.Skip()
+
+    def onMachineSelected( self, event ):
+        event.Skip()
+
+    def onProcessSelected( self, event ):
+        event.Skip()
+
+    def onFilamentSelected( self, event ):
         event.Skip()
 
     def quit( self, event ):

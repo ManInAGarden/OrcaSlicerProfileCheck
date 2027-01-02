@@ -14,6 +14,7 @@ from SmallGuiHelper import GuiHelper
 import mylogger as mylo
 from InfoTreeClasses import *
 from MyGridTable import *
+from PivotFilter import *
 
 class OSPCMain(gg.mOSPCMain):
 
@@ -186,7 +187,7 @@ class OSPCMain(gg.mOSPCMain):
             
             #self.m_mainWindowSB.SetStatusText("DB: {0}".format(self.dbname), 0)
             
-            self._csvexpsettings = None
+            self._pivotfilter = PivotFilter()
 
             self.refresh_dash()
             self.logger.debug("Initialising the GUI done")
@@ -211,8 +212,9 @@ class OSPCMain(gg.mOSPCMain):
             self._show_orca_infos(self._systop, self.m_systemTreeCtrl)
             self._show_orca_infos(self._usertop, self.m_userTreeCtrl)
         elif selp == 1:
-            self._refresh_pivot(self._systop, self._usertop)
+            self._refresh_pivot()
 
+            
     def _get_groupnames(self, top : InfoTreeDirNode, grptype : GroupTypeEnum, sofar : list = []):
         answ = sofar
 
@@ -229,67 +231,25 @@ class OSPCMain(gg.mOSPCMain):
 
         return answ
 
-    def _refresh_pivot(self, systop, usertop):
-        currmach = GuiHelper.get_val(self.m_machineCB, self._machines)
-        valnames = self._get_all_valnames(systop)
-        valnames += self._get_all_valnames(usertop)
-        srcnames = self._get_all_sourcenames(systop)
-        srcnames += self._get_all_sourcenames(usertop)
+    def _refresh_pivot(self):
+        systop = self._systop
+        usertop = self._usertop
+        valnames = self._pivotfilter.get_all_valnames(systop)
+        valnames += self._pivotfilter.get_all_valnames(usertop)
+        srcnames = self._pivotfilter.get_all_sourcenames(systop)
+        srcnames += self._pivotfilter.get_all_sourcenames(usertop)
+
+        print("{} colnames and {} rownames were collected".format(len(valnames), len(srcnames)))
 
         self._grid = MyGridTable(valnames, srcnames)
 
-        self._set_all_values(self._grid, systop)
-        self._set_all_values(self._grid, usertop)
+        self._pivotfilter.set_all_values(self._grid, systop)
+        self._pivotfilter.set_all_values(self._grid, usertop)
+        self.m_pivotGrid.BeginBatch()
+        # https://wiki.wxpython.org/wxGrid
+        #set tabvle can only be called once!!!! Error here!!!!
         self.m_pivotGrid.SetTable(self._grid)
-
-    def _set_all_values(self, grid : MyGridTable, topnode : InfoTreeNode):
-        self._set_values(grid, topnode)
-
-    def _set_values(self, grid : MyGridTable, parent : InfoTreeNode):
-        partype = type(parent)
-        if partype is InfoTreeFileNode and parent.filepath.endswith(".json"):
-            colname = parent.filepath
-            for child in parent.children:
-                rowname = child.name
-                value = child.value
-
-                grid.SetValueByNames(rowname, colname, value)
-        else:
-            for child in parent.children:
-                self._set_values(grid, child)
-
-    def _get_all_valnames(self, topnode : InfoTreeNode):
-        keys = self._get_valnames_for(topnode, [])
-        keys.sort()
-        return keys
-
-    def _get_valnames_for(self, parent : InfoTreeNode, sofar):
-        partype = type(parent)
-        if partype is InfoTreeValueNode:
-            if not parent.name in sofar:
-                sofar.append(parent.name)
-        else:
-            for child in parent.children:
-                newones = self._get_valnames_for(child, sofar)
-                
-        return sofar
-
-    def _get_all_sourcenames(self, topnode):
-        srcnames = self._get_sourcenames_for(topnode, [])
-        srcnames.sort()
-        return srcnames
-
-    def _get_sourcenames_for(self, parent : InfoTreeNode, sofar):
-        partype = type(parent)
-        if partype is InfoTreeFileNode:
-            fname = parent.filepath
-            if fname.endswith(".json") and not fname in sofar:
-                sofar.append(fname)
-        else:
-            for child in parent.children:
-                newones = self._get_sourcenames_for(child, sofar)
-                
-        return sofar
+        self.m_pivotGrid.EndBatch()
 
 
     def _add_child(self, tctrl : wx.TreeCtrl, parent, child : InfoTreeNode):
@@ -311,6 +271,31 @@ class OSPCMain(gg.mOSPCMain):
 
     def onRefreshClicked(self, event):
         self.refresh_dash()
+
+    def onMachineSelected(self, event):
+        sel = GuiHelper.get_selected_fromcb(self.m_machineCB, self._machines)
+        if sel is None:
+            return
+        
+        self._pivotfilter.machinefilter = sel
+        self._refresh_pivot()
+
+
+    def onProcessSelected(self, event):
+        sel = GuiHelper.get_selected_fromcb(self.m_processCB, self._processes)
+        if sel is None:
+            return
+        
+        self._pivotfilter.processfilter = sel
+        self._refresh_pivot()
+
+    def onFilamentSelected(self, event):
+        sel = GuiHelper.get_selected_fromcb(self.m_filamentCB, self._filas)
+        if sel is None:
+            return
+        
+        self._pivotfilter.filafilter = sel
+        self._refresh_pivot()
 
     
 if __name__ == '__main__':
